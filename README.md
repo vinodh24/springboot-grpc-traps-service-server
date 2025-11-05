@@ -82,6 +82,32 @@ Expected log:
 Expected response:
 gRPC error — INTERNAL: Internal server error: Simulated database failure
 
+## 🚀 Performance Benchmark — Virtual Threads vs Standard Threads
+
+We benchmarked our **gRPC SNMP Notification Service** using the `ghz` load testing tool.
+
+### 🧪 Command Used
+```bash
+ghz.exe --insecure ^
+--proto "C:\\Users\\vinodh.sangavaram\\OneDrive - VCTI\\Desktop\\grpc-example\\springboot-grpc-traps-service-server\\src\\main\\proto\\notification.proto" ^
+--call NotificationService.StreamNotifications ^
+-d "{\"deviceId\":\"device-001\", \"oid\":\"1.3.6.1.4.1\", \"value\":\"Temp=42\", \"timestamp\":\"2025-11-04T22:00:00Z\"}" ^
+-c 10 -n 100 ^
+--timeout 30s ^
+localhost:9090
+
+ghz.exe --insecure --proto "C:\\Users\\vinodh.sangavaram\\OneDrive - VCTI\\Desktop\\grpc-example\\springboot-grpc-traps-service-server\\src\\main\\proto\\notification.proto" --call NotificationService.StreamNotifications -d "{\"deviceId\":\"device-001\", \"oid\":\"1.3.6.1.4.1\", \"value\":\"Temp=42\", \"timestamp\":\"2025-11-04T22:00:00Z\"}" -c 10 -n 100 --timeout 30s localhost:9090
+
+📊 Results Comparison
+Metric	Before (Normal Threads)	After (Virtual Threads)	Improvement
+⏱️ Total Time	270.33 s	1.97 s	~135× faster
+⚡ Requests/sec	0.37	50.65	🚀 Huge gain
+🕒 Avg Latency	27.03 s	195.92 ms	✅ Non-blocking
+📡 Status	10 OK / 90 Timeout	100 OK	✅ Stable stream
+
+```
+
+
 ```proto
 syntax = "proto3";
 
